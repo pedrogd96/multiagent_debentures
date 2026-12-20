@@ -1,0 +1,51 @@
+{
+  "experiment": "hierarchical_pattern",
+  "execution_time_seconds": 106.931,
+  "result": {
+    "possui_correcao_monetaria": null,
+    "scores": {
+      "true": 0,
+      "false": 0
+    },
+    "review_required": true
+  },
+  "usage": {
+    "input_tokens": 2871,
+    "output_tokens": 865,
+    "total_tokens": 3736
+  },
+  "llm_calls": 3,
+  "proposals": [
+    {
+      "possui_correcao_monetaria": null,
+      "justification": "A correção monetária da Primeira Série de Debêntures, conforme as cláusulas apresentadas, não é aplicada ao Valor Nominal Unitário das Debêntures. No entanto, os juros remuneratórios sobre o Valor Nominal Unitário das Debêntures da Primeira Série são calculados com base na variação acumulada das Taxas DI, acrescida de um spread de 0,95% ao ano, base 252 dias úteis. Essa remuneração é calculada de forma exponencial e cumulativa pro rata temporis por dias úteis decorridos. Portanto, embora não haja correção monetária direta, há uma remuneração variável que reflete a variação da taxa de juros DI, que pode ser interpretada como uma forma de correção monetária indireta.",
+      "clause_ids": [
+        "4.2.2"
+      ],
+      "violations": []
+    },
+    {
+      "possui_correcao_monetaria": null,
+      "justification": "A correção monetária da Primeira Série de Debêntures, conforme as cláusulas apresentadas, não será aplicada ao Valor Nominal Unitário das Debêntures. No entanto, os juros remuneratórios sobre o Valor Nominal Unitário serão calculados com base na variação acumulada das Taxas DI, acrescida de um spread de 0,95% ao ano, base 252 dias úteis. Essa remuneração será calculada de forma exponencial e cumulativa pro rata temporis por dias úteis decorridos. A amortização do Valor Nominal Unitário ocorrerá em uma única parcela na Data de Vencimento da Primeira Série. Os pagamentos de remuneração ocorrerão semestralmente, com o primeiro pagamento previsto para 15 de junho de 2025, conforme as cláusulas 4.2.2, 4.2.3, 4.3.1 e 4.4.1.",
+      "clause_ids": [
+        "4.2.2",
+        "4.2.3",
+        "4.3.1",
+        "4.4.1"
+      ],
+      "violations": []
+    },
+    {
+      "possui_correcao_monetaria": null,
+      "justification": "A correção monetária das Debêntures da Primeira Série, conforme estabelecido no documento, não será aplicada ao Valor Nominal Unitário, conforme cláusula 4.2.1. No entanto, os juros remuneratórios sobre o Valor Nominal Unitário serão calculados com base na variação acumulada de 100% das Taxas DI, acrescida de um spread de 0,95% ao ano, base 252 dias úteis, conforme cláusulas 4.2.2 e 4.2.3. Essa remuneração será calculada em regime de capitalização composta, pro rata temporis por dias úteis, desde a Primeira Data de Integralização ou desde a data de pagamento da remuneração imediatamente anterior, conforme aplicável. A amortização do Valor Nominal Unitário ocorrerá em uma única parcela na Data de Vencimento da Primeira Série, conforme cláusula 4.3.1. Os pagamentos de remuneração ocorrerão semestralmente, com o primeiro pagamento da Primeira Série ocorrendo em 15 de junho de 2025, conforme cláusula 4.4.1.",
+      "clause_ids": [
+        "4.2.2",
+        "4.2.3",
+        "4.3.1",
+        "4.4.1"
+      ],
+      "violations": []
+    }
+  ],
+  "correct": false
+}

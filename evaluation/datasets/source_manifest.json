@@ -1,0 +1,17 @@
+[
+  {
+    "file": "evaluation/contracts/document_01.pdf",
+    "original": "debentures/mvp/contrato_mvp.pdf",
+    "sha256": "118d3f430845d1e9073d7683dece16941a93641ad71d862584b42421632ec75c"
+  },
+  {
+    "file": "evaluation/contracts/document_02.txt",
+    "original": "debentures/uploads/38165834-bcc2-417f-9424-34d6bb843985.txt",
+    "sha256": "7d64dabe3436e2f3485801a868a3bb28cd006040a12861877bcc924d7a57b5f1"
+  },
+  {
+    "file": "evaluation/contracts/document_03.pdf",
+    "original": "debentures/uploads/61c4bc7f-31b0-48c5-89c3-ba39300e63c8.pdf",
+    "sha256": "291f8c5194af3ac10f45e474db636d869d4ed6331bce810b945153b4f154f517"
+  }
+]

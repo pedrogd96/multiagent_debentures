@@ -1,0 +1,10 @@
+{
+  "source": "Nove cláusulas transcritas no MVP anterior e relatório da disciplina anterior; referência parcial, requer validação humana no PDF.",
+  "fields": {
+    "identification": {"emissor":"ENERGISA ACRE – DISTRIBUIDORA DE ENERGIA S.A.","cnpj":"04.065.033/0001-70","serie":"Primeira Série"},
+    "dates_values": {"data_emissao":"2024-12-15","data_vencimento":"2029-12-15","valor_total_emissao_maximo":140000000},
+    "interest_correction": {"possui_correcao_monetaria":false,"indexador":"Taxas DI","percentual_indexador":100.0,"spread_anual_percentual":0.95,"base_dias_uteis":252,"capitalizacao":"Composta","periodicidade_juros":"Semestral"}
+  },
+  "expected_clauses": {"identification.emissor":"Preâmbulo", "dates_values.data_emissao":"4.1.1", "dates_values.data_vencimento":"4.1.5", "interest_correction.possui_correcao_monetaria":"4.2.1", "interest_correction.indexador":"4.2.2"},
+  "review_status":"PENDING_MANUAL_VERIFICATION"
+}

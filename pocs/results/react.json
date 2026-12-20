@@ -1,0 +1,42 @@
+{
+  "experiment": "react",
+  "execution_time_seconds": 54.595,
+  "result": {
+    "data": {
+      "possui_correcao_monetaria": null,
+      "indice_correcao": null,
+      "indexador": null,
+      "percentual_indexador": null,
+      "spread_anual_percentual": null,
+      "taxa_prefixada_anual_percentual": null,
+      "base_dias_uteis": null,
+      "capitalizacao": null,
+      "metodologia_juros": null,
+      "formula_juros": null,
+      "periodicidade_juros": null
+    },
+    "evidence": {},
+    "missing_fields": [
+      "possui_correcao_monetaria",
+      "metodologia_juros",
+      "indexador"
+    ],
+    "unsupported_fields": [
+      "spread_anual_percentual",
+      "base_dias_uteis",
+      "periodicidade_juros"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2376,
+    "output_tokens": 526,
+    "total_tokens": 2902
+  },
+  "llm_calls": 3,
+  "additional_searches": 1,
+  "evaluation": {
+    "correct": 0,
+    "missing": 7,
+    "total": 7
+  }
+}

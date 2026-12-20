@@ -1,0 +1,5 @@
+[
+  {"case_id":"energisa_txt", "file":"evaluation/contracts/document_02.txt", "reference":"evaluation/ground_truth/energisa_partial.json", "status":"PARTIAL_REFERENCE", "notes":"Transcrição com marcadores de página, mesmo contrato do PDF Energisa. Conferir no documento original antes de usar como padrão ouro definitivo."},
+  {"case_id":"energisa_pdf", "file":"evaluation/contracts/document_01.pdf", "reference":"evaluation/ground_truth/energisa_partial.json", "status":"PARTIAL_REFERENCE", "notes":"Mesmo contrato, outra modalidade de entrada. Não contar como contrato independente."},
+  {"case_id":"alcoeste_pdf", "file":"evaluation/contracts/document_03.pdf", "reference":"evaluation/ground_truth/alcoeste_partial.json", "status":"PARTIAL_REFERENCE", "notes":"Escritura de série única. Completar e revisar manualmente as condições financeiras."}
+]

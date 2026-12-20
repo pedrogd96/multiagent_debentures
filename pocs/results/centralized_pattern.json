@@ -1,0 +1,19 @@
+{
+  "experiment": "centralized_pattern",
+  "execution_time_seconds": 19.622,
+  "result": {
+    "possui_correcao_monetaria": null,
+    "justification": "O campo de correção monetária não está presente na documentação fornecida. No entanto, a ausência de correção monetária foi explicitamente estabelecida na cláusula 4.2.1, que afirma que o Valor Nominal Unitário das Debêntures não será atualizado monetariamente.",
+    "clause_ids": [
+      "4.2.1"
+    ],
+    "violations": []
+  },
+  "usage": {
+    "input_tokens": 968,
+    "output_tokens": 105,
+    "total_tokens": 1073
+  },
+  "llm_calls": 1,
+  "correct": false
+}

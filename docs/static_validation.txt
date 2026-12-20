@@ -1,0 +1,1 @@
+Verificação estática: 53 arquivos Python compilados em memória (Python 3.13); 8 JSONs e TOML analisados; hashes SHA-256 dos três documentos conferidos. Nenhum arquivo .env real. Dependências e execução em Python 3.14, Ollama, Supabase, Agent Server e Docker não validadas neste ambiente. Não foram criados testes automatizados.

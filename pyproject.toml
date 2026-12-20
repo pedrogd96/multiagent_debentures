@@ -1,0 +1,15 @@
+[project]
+name = "multiagent-debentures"
+version = "1.0.0"
+requires-python = ">=3.12,<3.15"
+dynamic = ["dependencies"]
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["app*"]
+[tool.setuptools.package-data]
+app = ["prompts/*.md"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

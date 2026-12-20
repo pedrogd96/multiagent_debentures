@@ -1,0 +1,14 @@
+{
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "debenture_ai": "./app/graphs/supervisor_graph.py:graph",
+    "extraction": "./app/graphs/extraction_graph.py:graph"
+  },
+  "env": ".env",
+  "python_version": "3.12",
+  "dockerfile_lines": [
+    "ENV PYTHONUNBUFFERED=1"
+  ]
+}

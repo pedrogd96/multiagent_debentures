@@ -1,0 +1,14 @@
+{
+  "experiment": "openai_agents_orchestrator",
+  "execution_time_seconds": 40.383,
+  "result": {
+    "output": "{\n  \"violations\": [\n    {\n      \"clause\": \"4.2.2\",\n      \"description\": \"A cláusula 4.2.2 indica que o Valor Nominal Unitário das Debêntures não será atualizado monetariamente. No entanto, a proposta menciona a aplicação de correção monetária, o que não é sustentado pela escritura.\"\n    }\n  ]\n}"
+  },
+  "usage": {
+    "input_tokens": 2543,
+    "output_tokens": 282,
+    "total_tokens": 2825
+  },
+  "llm_calls": 3,
+  "delegated": true
+}

@@ -1,0 +1,60 @@
+{
+  "experiment": "reflexion",
+  "execution_time_seconds": 78.119,
+  "result": {
+    "data": {
+      "possui_correcao_monetaria": null,
+      "indice_correcao": null,
+      "indexador": null,
+      "percentual_indexador": null,
+      "spread_anual_percentual": null,
+      "taxa_prefixada_anual_percentual": null,
+      "base_dias_uteis": 252,
+      "capitalizacao": null,
+      "metodologia_juros": null,
+      "formula_juros": null,
+      "periodicidade_juros": "exponencial e cumulativa pro rata temporis por dias úteis"
+    },
+    "evidence": {
+      "base_dias_uteis": [
+        {
+          "field": "base_dias_uteis",
+          "chunk_id": "4.2.2",
+          "quote": "base 252 dias úteis",
+          "page_number": 17
+        }
+      ],
+      "periodicidade_juros": [
+        {
+          "field": "periodicidade_juros",
+          "chunk_id": "4.2.2",
+          "quote": "A remuneração será calculada de forma exponencial e cumulativa pro rata temporis por dias úteis",
+          "page_number": 17
+        }
+      ]
+    },
+    "missing_fields": [
+      "possui_correcao_monetaria",
+      "metodologia_juros",
+      "indexador"
+    ],
+    "unsupported_fields": [
+      "spread_anual_percentual"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2597,
+    "output_tokens": 652,
+    "total_tokens": 3249
+  },
+  "llm_calls": 4,
+  "reflections": [
+    "O documento apresenta informações importantes sobre a remuneração das debêntures, mas há campos ausentes e informações que não foram interpretadas corretamente. Vamos analisar os pontos principais e propor ajustes: ",
+    "O documento apresenta informações relevantes sobre a remuneração das debêntures, mas há campos importantes que estão ausentes ou não foram explicitamente mencionados. Além disso, há um campo que não é suportado. Vamos analisar os pontos positivos e os que precisam de aprimoramento."
+  ],
+  "evaluation": {
+    "correct": 1,
+    "missing": 5,
+    "total": 7
+  }
+}

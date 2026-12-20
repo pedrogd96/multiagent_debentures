@@ -1,0 +1,271 @@
+{
+  "info": {
+    "name": "Debenture AI Multiagentes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "api_token",
+      "value": ""
+    },
+    {
+      "key": "review_token",
+      "value": ""
+    },
+    {
+      "key": "contract_id",
+      "value": ""
+    },
+    {
+      "key": "thread_id",
+      "value": ""
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Saúde",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          }
+        ],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "02 Upload e indexação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          }
+        ],
+        "url": "{{base_url}}/contracts/upload",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const body = pm.response.json();",
+              "  if (body.contract_id) pm.collectionVariables.set(\"contract_id\", body.contract_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Iniciar análise",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          }
+        ],
+        "url": "{{base_url}}/contracts/{{contract_id}}/runs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const body = pm.response.json();",
+              "  if (body.thread_id) pm.collectionVariables.set(\"thread_id\", body.thread_id);",
+              "  if (body.run_id) pm.collectionVariables.set(\"run_id\", body.run_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Estado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          }
+        ],
+        "url": "{{base_url}}/threads/{{thread_id}}/status"
+      }
+    },
+    {
+      "name": "05 Streaming",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          }
+        ],
+        "url": "{{base_url}}/threads/{{thread_id}}/runs/{{run_id}}/stream"
+      }
+    },
+    {
+      "name": "06 APPROVE",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          },
+          {
+            "key": "X-Review-Token",
+            "value": "{{review_token}}"
+          }
+        ],
+        "url": "{{base_url}}/threads/{{thread_id}}/resume",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"APPROVE\",\n  \"reason\": \"Conferência humana das cláusulas.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const body = pm.response.json();",
+              "  if (body.run_id) pm.collectionVariables.set(\"run_id\", body.run_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 REJECT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          },
+          {
+            "key": "X-Review-Token",
+            "value": "{{review_token}}"
+          }
+        ],
+        "url": "{{base_url}}/threads/{{thread_id}}/resume",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"REJECT\",\n  \"reason\": \"Conferência humana das cláusulas.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const body = pm.response.json();",
+              "  if (body.run_id) pm.collectionVariables.set(\"run_id\", body.run_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 EDIT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          },
+          {
+            "key": "X-Review-Token",
+            "value": "{{review_token}}"
+          }
+        ],
+        "url": "{{base_url}}/threads/{{thread_id}}/resume",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"EDIT\",\n  \"reason\": \"Conferência humana das cláusulas.\",\n  \"edits\": [\n    {\n      \"stage\": \"interest_correction\",\n      \"field\": \"possui_correcao_monetaria\",\n      \"value\": false,\n      \"evidence\": [\n        {\n          \"field\": \"possui_correcao_monetaria\",\n          \"chunk_id\": \"COPIAR_ID_REAL\",\n          \"quote\": \"COPIAR_CITACAO_LITERAL_REAL\"\n        }\n      ]\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const body = pm.response.json();",
+              "  if (body.run_id) pm.collectionVariables.set(\"run_id\", body.run_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Resultado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Token",
+            "value": "{{api_token}}"
+          }
+        ],
+        "url": "{{base_url}}/threads/{{thread_id}}/result"
+      }
+    }
+  ]
+}
