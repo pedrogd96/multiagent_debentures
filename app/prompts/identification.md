@@ -92,3 +92,11 @@ objetiva em search_query.
 
 Em emissão de série única explicitamente indicada, use "Série Única".
 Não adicionar campos fora do schema JSON fornecido.
+
+## Evidências e tentativas complementares
+
+- Em `evidence.field`, use o nome exato do campo do schema (por exemplo, `data_emissao`).
+- Copie `chunk_id` e uma citação literal de pelo menos 12 caracteres do campo `text` do chunk correspondente. Não cite os exemplos deste prompt.
+- O valor extraído pode ser normalizado (data ISO, número, sigla), mas a citação deve reproduzir o texto original.
+- Se o campo depender de várias cláusulas ou linhas de tabela, forneça as evidências de cada trecho necessário separadamente.
+- Se faltar informação, indique `needs_more_context: true` e uma consulta curta e específica em `search_query`. Não preencha por suposição nem substitua dados já sustentados por valores sem evidência.

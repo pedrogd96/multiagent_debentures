@@ -1,14 +1,15 @@
 {
   "experiment": "openai_agents_orchestrator",
-  "execution_time_seconds": 40.383,
+  "execution_time_seconds": 6.552,
   "result": {
-    "output": "{\n  \"violations\": [\n    {\n      \"clause\": \"4.2.2\",\n      \"description\": \"A cláusula 4.2.2 indica que o Valor Nominal Unitário das Debêntures não será atualizado monetariamente. No entanto, a proposta menciona a aplicação de correção monetária, o que não é sustentado pela escritura.\"\n    }\n  ]\n}"
+    "output": "{\"violations\":[{\"clause\":\"4.2.1\",\"issue\":\"A proposta afirma que possui correção monetária, o que é incorreto, pois a cláusula 4.2.1 afirma que o Valor Nominal Unitário das Debêntures não será atualizado monetariamente.\"}]}"
   },
   "usage": {
-    "input_tokens": 2543,
-    "output_tokens": 282,
-    "total_tokens": 2825
+    "input_tokens": 2075,
+    "output_tokens": 233,
+    "total_tokens": 2308
   },
   "llm_calls": 3,
-  "delegated": true
+  "delegated": true,
+  "model": "gpt-4o-mini"
 }

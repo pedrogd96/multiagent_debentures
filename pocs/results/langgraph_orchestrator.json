@@ -1,15 +1,17 @@
 {
   "experiment": "langgraph_orchestrator",
-  "execution_time_seconds": 18.977,
+  "execution_time_seconds": 2.665,
   "result": {
     "violations": [
-      "A proposta não possui a correção monetária conforme solicitado. A cláusula 4.2.1 da escritura estabelece que o Valor Nominal Unitário das Debêntures não será atualizado monetariamente, o que contradiz a necessidade de uma correção monetária na proposta."
-    ]
+      "O Valor Nominal Unitário das Debêntures não será atualizado monetariamente, o que contradiz a proposta que afirma possuir correção monetária."
+    ],
+    "confirmed_fields": [],
+    "pending_fields": []
   },
   "usage": {
-    "input_tokens": 988,
-    "output_tokens": 84,
-    "total_tokens": 1072
+    "input_tokens": 889,
+    "output_tokens": 43,
+    "total_tokens": 932
   },
   "llm_calls": 1,
   "delegated": true

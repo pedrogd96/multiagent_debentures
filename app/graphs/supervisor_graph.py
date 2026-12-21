@@ -9,6 +9,7 @@ from app.agents.llm_service import structured
 from app.services.vector_store_service import contract_exists
 from app.services.run_log import log_event
 from app.governance.consensus import resolve
+from app.governance.evidence import has_value
 from app.governance.review import verify, apply_edits
 
 
@@ -45,7 +46,6 @@ def initialize(state):
     contract_id = str(UUID(state['contract_id']))
     if not contract_exists(contract_id):
         raise ValueError('Contrato não indexado ou modelo de embeddings incompatível.')
-
     return {'contract_id':contract_id,'status':'RUNNING','stages':{},'independent':{},'findings':[],
             'finding_history':[],'a2a':[],'errors':[],'rounds':0,'consensus':[],'audit':{},
             'review':{},'review_rounds':0,'trajectory':[],'result':{}}
@@ -55,9 +55,10 @@ def extract(state, config: RunnableConfig):
     target = [state['route']['stage']] if state['rounds'] else list(STAGES)
     try:
         output = execute_extraction_agent.invoke({'contract_id':state['contract_id'],'target_stages':target,
-                                                  'focus':state.get('route',{}).get('reason','')},config=config)
+                                                  'focus':state.get('route',{}).get('reason',''),
+                                                  'previous_stages':state['stages']},config=config)
         stages = {**state['stages'],**output.get('stages',{})}
-
+        # Mantém o histórico de divergências para que uma nova proposta não o apague.
         return {'stages':stages,'errors':[*state['errors'],*output.get('errors',[])],
                 'trajectory':event(state,'extração',stages=target)}
     except Exception as exc:
@@ -66,10 +67,15 @@ def extract(state, config: RunnableConfig):
 
 def validate(state, config: RunnableConfig):
     try:
-        output = execute_validation_agent.invoke({'contract_id':state['contract_id'],'stages':state['stages']},config=config)
-        findings = output.get('findings',[])
-
-        return {'independent':output.get('independent',{}),'findings':findings,
+        # Uma nova rodada valida somente a etapa encaminhada pelo supervisor.
+        target = ([state['route']['stage']] if state['rounds'] and state.get('status')!='EDITED'
+                  else list(STAGES))
+        output = execute_validation_agent.invoke({'contract_id':state['contract_id'],'stages':state['stages'],
+                                                  'target_stages':target},config=config)
+        findings = [f for f in state.get('findings',[]) if f['stage'] not in target] + output.get('findings',[])
+        independent = {**{k:v for k,v in state.get('independent',{}).items() if k not in target},
+                       **output.get('independent',{})}
+        return {'independent':independent,'findings':findings,
                 'finding_history':[*state['finding_history'],{'round':state['rounds'],'findings':findings,'proposals':output.get('independent',{}),'extraction':state['stages']}],
                 'a2a':[*state['a2a'],output['a2a']] if output.get('a2a') else state['a2a'],
                 'errors':[*state['errors'],*output.get('errors',[])], 'trajectory':event(state,'validação',findings=len(findings))}
@@ -78,36 +84,53 @@ def validate(state, config: RunnableConfig):
 
 
 def route(state, config: RunnableConfig):
+    # O roteador interpreta a natureza da divergência; a política limita destinos e ciclos.
     findings = state['findings']
     if state['errors'] or not findings:
         decision = {'action':'AUDIT','stage':'identification','reason':'Falha operacional ou ausência de divergências.'}
     else:
         try:
             parsed, _ = structured(RouteDecision,
-                 'Você é o roteador supervisor. Classifique as divergências. REEXTRACT para campo ausente, REVALIDATE para evidência insuficiente, CONSENSUS para interpretações concorrentes, AUDIT para violação de instruções, HUMAN se impossível. Escolha uma etapa afetada. Não modifique dados.',
+                 'Você é o roteador supervisor. Classifique as divergências. REEXTRACT para campo ausente, REVALIDATE para campo não confirmado (unconfirmed, não significa erro), CONSENSUS para interpretações concorrentes, AUDIT para violação de instruções, HUMAN se impossível. Escolha uma etapa afetada. Não modifique dados.',
                  {'findings':findings,'rounds':state['rounds']},config)
             decision = parsed.model_dump()
         except Exception:
             decision = {'action':'CONSENSUS','stage':findings[0]['stage'],'reason':'Fallback do roteador.'}
         if decision['stage'] not in {f['stage'] for f in findings}:
             decision['stage'] = findings[0]['stage']
-        if decision['action'] == 'AUDIT' and any(f['kind']=='conflict' for f in findings):
+        divergent = any(f['kind']=='conflict' or
+                        (f['kind'] in {'missing','unsupported'} and has_value(f.get('proposed_value'))) for f in findings)
+        if decision['action'] == 'AUDIT' and divergent:
             decision['action'] = 'CONSENSUS'
         if state['rounds'] >= 1 and decision['action'] in {'REEXTRACT','REVALIDATE'}:
             decision['action'] = 'CONSENSUS'
         if decision['action'] == 'HUMAN':
-            decision['action'] = 'CONSENSUS' if any(f['kind']=='conflict' for f in findings) else 'AUDIT'
-
+            decision['action'] = 'CONSENSUS' if divergent else 'AUDIT'
     rounds = state['rounds'] + int(decision['action'] in {'REEXTRACT','REVALIDATE'})
-    return {'route':decision, 'rounds':rounds, 'trajectory':event(state, 'roteamento', action=decision['action'], stage=decision['stage'])}
+    return {'route':decision,'rounds':rounds,'trajectory':event(state,'roteamento',action=decision['action'],stage=decision['stage'])}
 
 
 def consensus(state, config: RunnableConfig):
     try:
-        targets = sorted({f['stage'] for f in state['findings'] if f['stage'] in STAGES})
-        output = execute_audit_agent.invoke({'contract_id':state['contract_id'],'stages':{},'mode':'opinion','target_stages':targets},config=config)
-        stages, decisions = resolve(state['stages'],state['independent'],output.get('independent',{}),state['findings'])
-
+        # A mera abstenção vai para a auditoria de evidência, não para uma votação.
+        eligible = [f for f in state['findings'] if f['stage'] in STAGES and f['field'] != 'policy'
+                    and (f['kind']=='conflict' or
+                         (f['kind'] in {'missing','unsupported'} and has_value(f.get('proposed_value'))))]
+        targets = sorted({f['stage'] for f in eligible})
+        if not targets:
+            return {'trajectory':event(state,'consenso',accepted=0)}
+        source_ids = {}
+        for stage in targets:
+            fields = {f['field'] for f in eligible if f['stage']==stage}
+            source_ids[stage] = list(dict.fromkeys(
+                e['chunk_id']
+                for results in (state['stages'],state['independent'])
+                for field,entries in results.get(stage,{}).get('evidence',{}).items()
+                if field in fields for e in entries
+            ))
+        output = execute_audit_agent.invoke({'contract_id':state['contract_id'],'stages':{},
+                                             'mode':'opinion','target_stages':targets,'source_chunk_ids':source_ids},config=config)
+        stages, decisions = resolve(state['stages'],state['independent'],output.get('independent',{}),eligible)
         return {'stages':stages,'consensus':decisions,'errors':[*state['errors'],*output.get('errors',[])],
                 'trajectory':event(state,'consenso',accepted=sum(d['accepted'] for d in decisions))}
     except Exception as exc:
@@ -116,7 +139,8 @@ def consensus(state, config: RunnableConfig):
 
 def audit(state, config: RunnableConfig):
     try:
-        output = execute_audit_agent.invoke({'contract_id':state['contract_id'],'stages':state['stages'],'mode':'audit','target_stages':[]},config=config)
+        output = execute_audit_agent.invoke({'contract_id':state['contract_id'],'stages':state['stages'],'mode':'audit','target_stages':[],'findings':state['findings'],
+                                             'consensus':state['consensus']},config=config)
         audit_result = output['audit']
     except Exception as exc:
         audit_result = {'passed':False,'violations':[f'Auditoria indisponível: {type(exc).__name__}']}
@@ -126,7 +150,6 @@ def audit(state, config: RunnableConfig):
     if set(state['stages']) != set(STAGES):
         audit_result['passed'] = False
         audit_result['violations'].append('Nem todas as etapas de extração foram concluídas.')
-
     return {'audit':audit_result,'trajectory':event(state,'auditoria',passed=audit_result['passed'])}
 
 
@@ -135,6 +158,7 @@ def prepare_review(state):
 
 
 def human_review(state):
+    # A interrupção é persistida antes de receber uma decisão; nenhuma escrita ocorre antes dela.
     envelope = interrupt({'review_id':state['review_id'],'contract_id':state['contract_id'],
         'stages':state['stages'],'findings':state['findings'],'consensus':state['consensus'],'audit':state['audit'],
         'allowed':['APPROVE','REJECT','EDIT'] if state['review_rounds'] < 1 else ['APPROVE','REJECT']})
@@ -144,7 +168,7 @@ def human_review(state):
             if state['review_rounds'] >= 1 or not decision.edits:
                 raise ValueError('Limite de edição atingido ou edição vazia.')
             updated = apply_edits(state['contract_id'],state['stages'],decision.edits)
-            return {'stages':updated,'review':payload,'review_rounds':state['review_rounds']+1,'status':'EDITED',
+            return {'stages':updated,'review':payload,'review_rounds':state['review_rounds']+1,'status':'EDITED','consensus':[],
                     'trajectory':event(state,'edição_humana',reviewer=payload['reviewer'])}
         status = 'REJECTED' if decision.decision == 'REJECT' else 'REVIEWED'
         return {'review':payload,'status':status,'trajectory':event(state,'decisão_humana',decision=decision.decision,reviewer=payload['reviewer'])}
@@ -170,11 +194,12 @@ for name,fn in [('initialize',initialize),('extract',extract),('validate',valida
 builder.add_edge(START,'initialize')
 builder.add_edge('initialize','extract')
 builder.add_edge('extract','validate')
-builder.add_conditional_edges('validate', lambda s:'audit' if s.get('status')=='EDITED' else 'route', {'audit':'audit', 'route':'route'})
-builder.add_conditional_edges('route', lambda s:s['route']['action'], {'REEXTRACT':'extract', 'REVALIDATE':'validate', 'CONSENSUS':'consensus', 'AUDIT':'audit'})
+builder.add_conditional_edges('validate',lambda s:'audit' if s.get('status')=='EDITED' else 'route',{'audit':'audit','route':'route'})
+builder.add_conditional_edges('route',lambda s:s['route']['action'],{'REEXTRACT':'extract','REVALIDATE':'validate','CONSENSUS':'consensus','AUDIT':'audit'})
 builder.add_edge('consensus','audit')
 builder.add_edge('audit','prepare_review')
 builder.add_edge('prepare_review','human_review')
 builder.add_conditional_edges('human_review',lambda s:'validate' if s['status']=='EDITED' else 'finalize',{'validate':'validate','finalize':'finalize'})
 builder.add_edge('finalize',END)
+# O Agent Server fornece o checkpointer. O script standalone fornece PostgresSaver.
 graph = builder.compile()

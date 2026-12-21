@@ -1,42 +1,102 @@
 {
   "experiment": "react",
-  "execution_time_seconds": 54.595,
+  "execution_time_seconds": 11.289,
   "result": {
     "data": {
       "possui_correcao_monetaria": null,
       "indice_correcao": null,
       "indexador": null,
-      "percentual_indexador": null,
+      "percentual_indexador": 0.95,
       "spread_anual_percentual": null,
       "taxa_prefixada_anual_percentual": null,
-      "base_dias_uteis": null,
+      "base_dias_uteis": 252,
       "capitalizacao": null,
-      "metodologia_juros": null,
+      "metodologia_juros": "exponencial e cumulativa",
       "formula_juros": null,
       "periodicidade_juros": null
     },
-    "evidence": {},
+    "candidate_data": {
+      "possui_correcao_monetaria": null,
+      "indice_correcao": null,
+      "indexador": "Taxas DI",
+      "percentual_indexador": 0.95,
+      "spread_anual_percentual": null,
+      "taxa_prefixada_anual_percentual": null,
+      "base_dias_uteis": 252,
+      "capitalizacao": "composta",
+      "metodologia_juros": "exponencial e cumulativa",
+      "formula_juros": null,
+      "periodicidade_juros": "semestral"
+    },
+    "evidence": {
+      "percentual_indexador": [
+        {
+          "field": "percentual_indexador",
+          "chunk_id": "4.2.2",
+          "quote": "0,95% ao ano",
+          "page_number": 17
+        }
+      ],
+      "base_dias_uteis": [
+        {
+          "field": "base_dias_uteis",
+          "chunk_id": "4.2.2",
+          "quote": "base 252 dias úteis",
+          "page_number": 17
+        }
+      ],
+      "metodologia_juros": [
+        {
+          "field": "metodologia_juros",
+          "chunk_id": "4.2.2",
+          "quote": "exponencial e cumulativa",
+          "page_number": 17
+        }
+      ]
+    },
     "missing_fields": [
       "possui_correcao_monetaria",
-      "metodologia_juros",
       "indexador"
     ],
     "unsupported_fields": [
-      "spread_anual_percentual",
-      "base_dias_uteis",
+      "indexador",
+      "capitalizacao",
       "periodicidade_juros"
+    ],
+    "rejected_evidence": [
+      {
+        "field": "indexador",
+        "chunk_id": "4.2.2",
+        "quote": "Taxas DI",
+        "reason": "QUOTE_TOO_SHORT",
+        "candidate_value": "Taxas DI"
+      },
+      {
+        "field": "capitalizacao",
+        "chunk_id": "4.3.1",
+        "quote": "capitalização composta",
+        "reason": "QUOTE_NOT_FOUND",
+        "candidate_value": "composta"
+      },
+      {
+        "field": "periodicidade_juros",
+        "chunk_id": "4.4.1",
+        "quote": "semestral",
+        "reason": "QUOTE_TOO_SHORT",
+        "candidate_value": "semestral"
+      }
     ]
   },
   "usage": {
-    "input_tokens": 2376,
-    "output_tokens": 526,
-    "total_tokens": 2902
+    "input_tokens": 2152,
+    "output_tokens": 635,
+    "total_tokens": 2787
   },
   "llm_calls": 3,
   "additional_searches": 1,
   "evaluation": {
-    "correct": 0,
-    "missing": 7,
+    "correct": 1,
+    "missing": 5,
     "total": 7
   }
 }

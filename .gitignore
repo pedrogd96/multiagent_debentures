@@ -227,3 +227,5 @@ __marimo__/
 __pycache__/
 *.pyc
 logs/
+/.langgraph_api/
+/uploads/

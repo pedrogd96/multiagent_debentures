@@ -11,6 +11,7 @@ class ExtractionState(TypedDict, total=False):
     target_stages: list[str]
     focus: str
     stages: dict
+    previous_stages: dict
     errors: list[str]
 
 
@@ -19,14 +20,18 @@ def extract_stage(stage):
         if stage not in state.get('target_stages', list(STAGES)):
             return {}
         log_event(state['contract_id'], 'Iniciando etapa do extrator', stage=stage)
-
         try:
-            result = stage_graph.invoke({'contract_id':state['contract_id'], 'stage':stage,'focus':state.get('focus','')}, config=config)
-            return {'stages':{**state.get('stages',{}), stage:result['result']}}
+            result = stage_graph.invoke({'contract_id':state['contract_id'], 'stage':stage,'focus':state.get('focus',''),
+                                         'previous_result':state.get('previous_stages',{}).get(stage,{})}, config=config)
+            update = {}
+            if result.get('result'):
+                update['stages'] = {**state.get('stages',{}),stage:result['result']}
+            if result.get('error'):
+                update['errors'] = [*state.get('errors',[]),f"{stage}: {result['error']}"]
+            return update
         except Exception as exc:
             log_event(state['contract_id'], 'Falha na etapa de extração', stage=stage, error=type(exc).__name__)
             return {'errors':[*state.get('errors',[]), f'{stage}: {type(exc).__name__}']}
-
     return node
 
 

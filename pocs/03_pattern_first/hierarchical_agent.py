@@ -23,7 +23,11 @@ def specialist(state):
     answer,usage=structured(Answer,'Especialista independente de '+state['role']+'. Interprete a correção monetária da Primeira Série e cite cláusulas. Não invente.',{'chunks':clauses()})
     return {'result':answer.model_dump(),'usage':[usage]}
 
-builder=StateGraph(State);builder.add_node('specialist',specialist);builder.add_edge(START,'specialist');builder.add_edge('specialist',END);agent=builder.compile()
+builder=StateGraph(State);
+builder.add_node('specialist',specialist);
+builder.add_edge(START,'specialist');
+builder.add_edge('specialist',END);
+agent=builder.compile()
 
 @tool
 def delegate(role:str)->dict:

@@ -1,19 +1,27 @@
 {
   "experiment": "centralized_pattern",
-  "execution_time_seconds": 19.622,
+  "execution_time_seconds": 2.94,
   "result": {
-    "possui_correcao_monetaria": null,
-    "justification": "O campo de correção monetária não está presente na documentação fornecida. No entanto, a ausência de correção monetária foi explicitamente estabelecida na cláusula 4.2.1, que afirma que o Valor Nominal Unitário das Debêntures não será atualizado monetariamente.",
+    "possui_correcao_monetaria": false,
+    "justification": "O Valor Nominal Unitário das Debêntures da Primeira Série não será atualizado monetariamente, conforme estipulado na cláusula 4.2.1.",
     "clause_ids": [
       "4.2.1"
     ],
     "violations": []
   },
   "usage": {
-    "input_tokens": 968,
-    "output_tokens": 105,
-    "total_tokens": 1073
+    "input_tokens": 891,
+    "output_tokens": 63,
+    "total_tokens": 954,
+    "input_token_details": {
+      "audio": 0,
+      "cache_read": 0
+    },
+    "output_token_details": {
+      "audio": 0,
+      "reasoning": 0
+    }
   },
   "llm_calls": 1,
-  "correct": false
+  "correct": true
 }
